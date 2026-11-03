@@ -16,6 +16,18 @@ services:
       - "15672:15672"
 
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.0.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+
+
+
   nginx:
     build:
       context: .
@@ -42,9 +54,11 @@ services:
 
     environment:
       - REDIS_URL=redis://redis:6379
+      - ELASTIC_URL=http://elasticsearch:9200
 
     depends_on:
       - redis
+      - elasticsearch
 
   user-service:
     build:
@@ -112,7 +126,7 @@ services:
       - product-service
       - order-service
 
-  Client:
+  client:
     build:
       context: .
       dockerfile: ./apps/client/Dockerfile
