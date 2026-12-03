@@ -68,6 +68,7 @@ async function listFromPostgres(query: ListProductsQuery) {
       skip,
       take: limit,
     }),
+    
 
     prisma.product.count({
       where,
@@ -88,7 +89,6 @@ async function listFromPostgres(query: ListProductsQuery) {
 async function listFromElasticsearch(query: ListProductsQuery) {
   const { page, limit } = query;
   const { ids, total } = await searchProductIds(query);
-
   const rows = await prisma.product.findMany({ where: { id: { in: ids } } });
   const rowsById = new Map(rows.map((row) => [row.id, row] as const));
 
@@ -110,56 +110,39 @@ async function listFromElasticsearch(query: ListProductsQuery) {
 }
 
 export async function listProducts(query: ListProductsQuery) {
-  try {
-    const cacheKey = `products:${JSON.stringify(query)}`;
+  const cacheKey = `products:${JSON.stringify(query)}`;
 
-    console.log("\n===============================");
-    console.log("📦 Product List Request");
-    console.log("🔑 Cache Key:", cacheKey);
+  // Try Redis first
+  const cached = await redis.get(cacheKey);
 
-    // Try Redis first
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      console.log("✅ CACHE HIT");
-      console.log("===============================\n");
-
-      return JSON.parse(cached);
-    }
-
-    console.log("❌ CACHE MISS");
-
-    // Text search goes to Elasticsearch; if it's unavailable, fall back to Postgres
-    const result = query.search?.trim()
-      ? await listFromElasticsearch(query).catch((error) => {
-          console.error("⚠️ Elasticsearch search failed, falling back to PostgreSQL:", error);
-          return listFromPostgres(query);
-        })
-      : await listFromPostgres(query);
-
-    console.log("💾 Saving result to Redis...");
-
-    await redis.set(cacheKey, JSON.stringify(result), {
-      EX: 300, // 5 minutes
-    });
-
-    const ttl = await redis.ttl(cacheKey);
-
-    console.log(`✅ Cached successfully (TTL: ${ttl}s)`);
-    console.log("===============================\n");
-
-    return result;
-  } catch (error) {
-    console.error("❌ Error listing products:", error);
-    throw error;
+  if (cached) {
+    return JSON.parse(cached);
   }
+
+  // Text search goes to Elasticsearch; if it's unavailable, fall back to Postgres
+  const result = query.search?.trim()
+    ? await listFromElasticsearch(query).catch((error) => {
+        const code = (error as { code?: unknown })?.code;
+        console.error(
+          typeof code === "string"
+            ? `Elasticsearch search failed (${code}); falling back to PostgreSQL`
+            : "Elasticsearch search failed; falling back to PostgreSQL"
+        );
+        return listFromPostgres(query);
+      })
+    : await listFromPostgres(query);
+
+  await redis.set(cacheKey, JSON.stringify(result), {
+    EX: 300, // 5 minutes
+  });
+
+  return result;
 }
 
 
 
 export async function getProductById(search: string) {
   const productid= await searchProductIds({search:search,page:1,limit:1});
-  console.log("productid from service", productid);
   if(productid.ids.length===0) return null;
   const product = await prisma.product.findUnique({ where: { id: productid.ids[0] } });
   if (!product) return null;
@@ -168,7 +151,7 @@ export async function getProductById(search: string) {
 
 export async function createProduct(input: CreateProductInput) {
  
-  try{ console.log("product from service", input);
+  try{
    await clearProductCache()
  
       const product = await prisma.product.create({
@@ -184,7 +167,6 @@ export async function createProduct(input: CreateProductInput) {
     },
   });
   await syncSearchIndex("create", () => indexProduct(product));
-  console.log("product from servicessss", product);
   return toProductDto(product);
   }
   catch(error){
@@ -234,12 +216,10 @@ const productsId= await findProductByCategory(category)
 
 if(productsId.length===0) return [];
 const products = await prisma.product.findMany({ where: { id: { in: productsId } } });
-console.log("products from servicessssss", products);
 return products.map(toProductDto);
   }
   catch(error){
 console.error("Error fetching products by category:", error);
   }
 }
-
 

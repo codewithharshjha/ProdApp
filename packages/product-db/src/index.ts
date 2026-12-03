@@ -24,7 +24,8 @@ const mainClient = new PrismaClient({ adapter: mainAdapter });
 
 // Replica: streaming standby of product_db (read-only), used for reads
 const replicaAdapter = new PrismaPg({
-  connectionString: process.env.DATABASE_READ_URL!,
+  // connectionString: process.env.DATABASE_READ_URL!,
+  connectionString:process.env.DATABASE_URL!,
 });
 const replicaClient = new PrismaClient({ adapter: replicaAdapter });
 

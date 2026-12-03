@@ -20,7 +20,6 @@ function isPrismaNotFound(e: unknown): boolean {
 }
 
 export async function listProducts(req: Request, res: Response) {
-  console.log("createProductHandler",req);
   const parsed = listProductsQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid query", details: parsed.error.flatten() });
@@ -33,7 +32,6 @@ export async function getProduct(req: Request, res: Response) {
   try{
   const { search } = req.params;
   const product = await getProductById(search as string);
-  console.log("getProduct", product, search);
   if (!product) {
     return res.status(404).json({ error: "Product not found" });
   }
@@ -49,7 +47,6 @@ export async function createProductHandler(req: Request, res: Response) {
 
   try {
       const parsed = createProductSchema.safeParse(req.body);
-      console.log("parsed from controller", parsed);  
   if (!parsed.success) {
     return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
   }
@@ -103,7 +100,6 @@ export async function bulkDeleteProducts(req: Request, res: Response) {
 }
 
 export async function getProductByCategoryController(req: Request, res: Response) {
-  console.log("getProductByCategoryController called with category:", req.params.category); 
   try{
  const { category } = req.params; 
   const products = await getProductByCategory(category as string);
