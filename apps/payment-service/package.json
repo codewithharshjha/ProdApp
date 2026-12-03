@@ -17,7 +17,7 @@
     "@hono/node-server": "^1.19.6",
     "@repo/product-db": "*",
     "axios": "^1.18.1",
-    "hono": "^4.10.7",
+    "hono": "^4.13.16",
     "razorpay": "^2.9.6",
     "stripe": "^22.3.0",
     "@repo/emailService": "*",
