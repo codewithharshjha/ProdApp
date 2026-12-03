@@ -6,18 +6,20 @@ import {
   updateProduct,
   deleteProduct,
   deleteProducts,
+  getProductByCategory,
 } from "../services/productService";
 import {
   createProductSchema,
   updateProductSchema,
   listProductsQuerySchema,
 } from "../validators/productValidator.js";
+import { findProductByCategory } from "../utils/elastic";
+import products from "../routes/products";
 function isPrismaNotFound(e: unknown): boolean {
   return typeof (e as { code?: string })?.code === "string" && (e as { code: string }).code === "P2025";
 }
 
 export async function listProducts(req: Request, res: Response) {
-  console.log("createProductHandler",req);
   const parsed = listProductsQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid query", details: parsed.error.flatten() });
@@ -28,9 +30,8 @@ export async function listProducts(req: Request, res: Response) {
 
 export async function getProduct(req: Request, res: Response) {
   try{
-  const { id } = req.params;
-  const product = await getProductById(id as string);
-  console.log("getProduct", product, id);
+  const { search } = req.params;
+  const product = await getProductById(search as string);
   if (!product) {
     return res.status(404).json({ error: "Product not found" });
   }
@@ -43,13 +44,13 @@ export async function getProduct(req: Request, res: Response) {
 }
 
 export async function createProductHandler(req: Request, res: Response) {
-  console.log("createProductHandler",req.body);
+
   try {
       const parsed = createProductSchema.safeParse(req.body);
-      console.log("parsed from controller", parsed);  
   if (!parsed.success) {
     return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
   }
+ 
   const product = await createProduct(parsed.data);
   return res.status(201).json(product);
   } catch (error) {
@@ -96,4 +97,17 @@ export async function bulkDeleteProducts(req: Request, res: Response) {
   }
   const result = await deleteProducts(ids);
   return res.json(result);
+}
+
+export async function getProductByCategoryController(req: Request, res: Response) {
+  try{
+ const { category } = req.params; 
+  const products = await getProductByCategory(category as string);
+  
+  return res.status(200).json(products);
+  }
+ catch (error) {
+    console.error("Error fetching products by category:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
 }

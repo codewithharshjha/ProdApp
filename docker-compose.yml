@@ -16,6 +16,18 @@ services:
       - "15672:15672"
 
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.0.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+
+
+
   nginx:
     build:
       context: .
@@ -42,9 +54,11 @@ services:
 
     environment:
       - REDIS_URL=redis://redis:6379
+      - ELASTIC_URL=http://elasticsearch:9200
 
     depends_on:
       - redis
+      - elasticsearch
 
   user-service:
     build:
@@ -112,7 +126,7 @@ services:
       - product-service
       - order-service
 
-  Client:
+  client:
     build:
       context: .
       dockerfile: ./apps/client/Dockerfile
@@ -145,5 +159,27 @@ services:
 
     restart: unless-stopped
 
+  postgres-replica:
+    image: postgres:18.3
+    container_name: postgres-replica
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${PRIMARY_DB_PASSWORD:?set PRIMARY_DB_PASSWORD in the root .env}
+      POSTGRES_DB: product_db
+      PRIMARY_DB_PASSWORD: ${PRIMARY_DB_PASSWORD:?set PRIMARY_DB_PASSWORD in the root .env}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "5433:5432"
+    volumes:
+      - logical_subscriber_data:/var/lib/postgresql
+
 volumes:
   jenkins_home:
+  postgres_subscriber_data:
+  postgres_replica_data_v2:
+    external: true
+    name: postgres_replica_data_v2
+  logical_subscriber_data:
+    external: true
+    name: my-turborepo_postgres_replica_data_v2

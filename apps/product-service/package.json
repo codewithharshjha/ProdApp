@@ -7,13 +7,14 @@
   "type": "commonjs",
   "main": "src/index.js",
   "scripts": {
-  "dev": "tsx --watch src/index.ts",
-  "build": "tsc",
-  "start": "node dist/index.js",
-  "check-types": "tsc --noEmit"
-},
+    "dev": "tsx --watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "check-types": "tsc --noEmit"
+  },
   "dependencies": {
     "@clerk/express": "^1.7.53",
+    "@elastic/elasticsearch": "^9.5.1",
     "@repo/db": "^1.0.0",
     "@repo/product-db": "*",
     "cors": "^2.8.6",

@@ -5,11 +5,13 @@ import { shouldBeUser } from "../middleware/authmiddleware.js";
 const router = Router();
 
 // Public read
-router.get("/", shouldBeUser, productController.listProducts);
-router.get("/:id", shouldBeUser, productController.getProduct);
+router.get("/", productController.listProducts);
+router.get("/category/:category", productController.getProductByCategoryController);
+// router.get("/:id", shouldBeUser, productController.getProduct);
+router.get("/:search", productController.getProduct);
 
 // Protected write
-router.post("/create", shouldBeUser, productController.createProductHandler);
+router.post("/create", productController.createProductHandler);
 router.patch("/:id", shouldBeUser, productController.updateProductHandler);
 router.delete("/:id", shouldBeUser, productController.deleteProductHandler);
 router.post("/bulk-delete", shouldBeUser, productController.bulkDeleteProducts);

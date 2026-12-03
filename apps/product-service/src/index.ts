@@ -5,6 +5,7 @@ import { shouldBeUser } from "./middleware/authmiddleware.js";
 import productRoutes from "./routes/products.js";
 import { errorHandler } from "./utils/errorHandler.js";
 import { connectRedis } from "./utils/redis.js";
+import { initSearchIndex } from "./utils/elastic.js";
 
 const app = express();
 
@@ -38,7 +39,7 @@ app.get("/test", shouldBeUser, (req: Request, res: Response) => {
   });
 });
 
-app.use("/products",shouldBeUser, productRoutes);
+app.use("/products", productRoutes);
 
 app.use(errorHandler);
 
@@ -46,6 +47,13 @@ app.use(errorHandler);
 // ✅ Start server with Redis connection
 async function startServer() {
   await connectRedis(); // connect redis first
+
+  // Elasticsearch is optional at startup: if it's down, search falls back to Postgres
+  try {
+    await initSearchIndex();
+  } catch (error) {
+    console.error("❌ Elasticsearch setup failed, search will use PostgreSQL:", error);
+  }
 
   app.listen(8003, () => {
     console.log("Product service is running on port 8003");
