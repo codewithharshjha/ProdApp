@@ -174,6 +174,21 @@ services:
     volumes:
       - logical_subscriber_data:/var/lib/postgresql
 
+  users-replica:
+    image: postgres:18.3
+    container_name: users_replica_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER_PASSWORD: ${PRIMARY_USER_DB_PASSWORD:?set PRIMARY_USER_DB_PASSWORD in the root .env}
+      POSTGRES_DB: users_db
+      PRIMARY_USER_DB_PASSWORD: ${PRIMARY_USER_DB_PASSWORD:?set PRIMARY_USER_DB_PASSWORD in the root .env}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "5434:5432"
+    volumes:
+      - logical_subscriber_data_user:/var/lib/postgresql
+     
 volumes:
   jenkins_home:
   postgres_subscriber_data:
@@ -183,3 +198,6 @@ volumes:
   logical_subscriber_data:
     external: true
     name: my-turborepo_postgres_replica_data_v2
+  logical_subscriber_data_user:
+    external: true
+    name: my-turborepo_postgres_subscriber_data_user
