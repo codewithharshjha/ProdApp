@@ -2,12 +2,12 @@
   "name": "client",
   "version": "0.1.0",
   "private": true,
-"scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "check-types": "tsc --noEmit"
-},
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check-types": "tsc --noEmit"
+  },
   "dependencies": {
     "@clerk/nextjs": "^6.35.5",
     "@hookform/resolvers": "^5.2.1",
@@ -17,7 +17,7 @@
     "react-dom": "19.2.6",
     "react-hook-form": "^7.61.1",
     "react-toastify": "^11.0.5",
-    "zod": "^4.0.14",
+    "zod": "^4.6.6",
     "zustand": "^5.0.7"
   },
   "devDependencies": {
