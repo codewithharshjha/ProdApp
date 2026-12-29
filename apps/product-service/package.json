@@ -13,6 +13,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1198.0",
+    "@aws-sdk/s3-request-presigner": "^3.1198.0",
     "@clerk/express": "^1.7.53",
     "@elastic/elasticsearch": "^9.5.1",
     "@repo/db": "^1.0.0",

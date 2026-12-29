@@ -33,7 +33,6 @@ import { ScrollArea } from "./ui/scroll-area";
 import { useAuth } from "@clerk/nextjs";
 import { useState } from "react";
 import Image from "next/image";
-import { upload } from "@imagekit/next";
 import { ImagePlus, X } from "lucide-react";
 const categories = [
   "T-shirts",
@@ -85,6 +84,30 @@ interface AddProductProps {
   onSuccess?: () => void;
 }
 
+function putWithProgress(
+  url: string,
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300
+        ? resolve()
+        : reject(new Error(`Upload failed (${xhr.status}).`));
+    xhr.onerror = () =>
+      reject(new Error("Upload failed. Check that S3 is running and its CORS is configured."));
+    xhr.send(file);
+  });
+}
+
 const PRODUCT_SERVICE_URL =
   process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL ?? "http://localhost:8003";
 
@@ -121,40 +144,36 @@ const AddProduct = ({ onSuccess }: AddProductProps) => {
     setUploadProgress((current) => ({ ...current, [color]: 0 }));
 
     try {
-      const authResponse = await fetch("/api/imagekit-auth", {
-        cache: "no-store",
-      });
-      if (!authResponse.ok) {
-        const body = await authResponse.json().catch(() => null);
-        throw new Error(
-          body?.error ?? `ImageKit authentication failed (${authResponse.status}).`
-        );
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Not authenticated. Please log in again.");
       }
-      const { token, expire, signature, publicKey } = await authResponse.json();
-      const result = await upload({
-        file,
-        fileName: file.name,
-        folder: "/products",
-        token,
-        expire,
-        signature,
-        publicKey,
-        onProgress: (event) => {
-          setUploadProgress((current) => ({
-            ...current,
-            [color]: Math.round((event.loaded / event.total) * 100),
-          }));
-        },
-      });
 
-      if (!result.url) {
-        throw new Error("ImageKit uploaded the file without returning a URL.");
+      // 1. Ask the product service for a short-lived S3 upload URL.
+      const presignRes = await fetch(`${PRODUCT_SERVICE_URL}/products/uploads/presign`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ contentType: file.type, color }),
+      });
+      if (!presignRes.ok) {
+        const body = await presignRes.json().catch(() => null);
+        throw new Error(body?.error ?? `Could not prepare the upload (${presignRes.status}).`);
       }
-      form.setValue(
-        `images.${color}`,
-        result.url,
-        { shouldDirty: true, shouldValidate: true }
+      const { uploadUrl, publicUrl } = await presignRes.json();
+
+      // 2. Upload the file straight to S3 (the file never passes through our servers).
+      await putWithProgress(uploadUrl, file, (percent) =>
+        setUploadProgress((current) => ({ ...current, [color]: percent }))
       );
+
+      // 3. Save the public URL on the form; it is stored with the product when the form is submitted.
+      form.setValue(`images.${color}`, publicUrl, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
     } catch (uploadError) {
       setError(
         uploadError instanceof Error
@@ -443,7 +462,7 @@ const AddProduct = ({ onSuccess }: AddProductProps) => {
                                         className="h-16 w-16 rounded object-cover"
                                       />
                                       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                                        Uploaded to ImageKit
+                                        Uploaded to S3
                                       </span>
                                       <Button
                                         type="button"

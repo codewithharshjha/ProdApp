@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   },
    images: {
     remotePatterns: [
+            { protocol: 'http', hostname: 'localhost', port: '4566', pathname: '/**' },
       {
         protocol: 'https',
         hostname: 'images.pexels.com', // Replace with your image host domain
