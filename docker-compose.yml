@@ -26,7 +26,16 @@ services:
     ports:
       - "9200:9200"
 
-
+  localstack:
+    image: localstack/localstack-pro
+    ports:
+      - "127.0.0.1:4566:4566"
+      - "127.0.0.1:4510-4559:4510-4559"
+      - "127.0.0.1:443:443"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   nginx:
     build:
@@ -55,10 +64,18 @@ services:
     environment:
       - REDIS_URL=redis://redis:6379
       - ELASTIC_URL=http://elasticsearch:9200
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - S3_BUCKET=product-images
+      # Browser-facing S3 URL (presigned uploads and image links). Use localhost locally.
+      - S3_PUBLIC_ENDPOINT=http://localhost:4566
 
     depends_on:
       - redis
       - elasticsearch
+      - localstack
 
   user-service:
     build:
@@ -77,8 +94,15 @@ services:
     env_file:
       - ./apps/user-service/.env
 
+    environment:
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+
     depends_on:
       - redis
+      - localstack
 
   order-service:
     build:
@@ -96,9 +120,14 @@ services:
 
     environment:
       - REDIS_URL=redis://redis:6379
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
 
     depends_on:
       - redis
+      - localstack
 
   api-gateway:
     build:
