@@ -32,7 +32,7 @@ await s3.send(new PutBucketCorsCommand({
   Bucket,
   CORSConfiguration: {
     CORSRules: [{
-      AllowedOrigins: ["http://localhost:3002", "http://localhost:3003"],
+      AllowedOrigins: ["http://localhost:3000", "http://localhost:3002", "http://localhost:3003"],
       AllowedMethods: ["GET", "PUT", "HEAD"],
       AllowedHeaders: ["*"],
       ExposeHeaders: ["ETag"],
@@ -40,4 +40,4 @@ await s3.send(new PutBucketCorsCommand({
     }],
   },
 }));
-console.log("CORS configured for localhost:3002 and localhost:3003");
+console.log("CORS configured for localhost:3000, 3002 and 3003");

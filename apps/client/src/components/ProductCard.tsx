@@ -1,6 +1,7 @@
 "use client";
 
-import useCartStore from "@/stores/cartStore";
+import { useAppDispatch } from "@/store/hooks";
+import { addToCart } from "@/store/cartSlice";
 import { ProductType } from "@/types";
 import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
@@ -13,8 +14,8 @@ const ProductCard = ({ product }: { product: ProductType }) => {
     size: product.sizes[0],
     color: product.colors[0],
   });
-console.log("product",product);
-  const { addToCart } = useCartStore();
+console.log("product from product card",product);
+  const dispatch = useAppDispatch();
 
   const handleProductType = ({
     type,
@@ -30,12 +31,14 @@ console.log("product",product);
   };
 
   const handleAddToCart = () => {
-    addToCart({
-      ...product,
-      quantity: 1,
-      selectedSize: productTypes.size,
-      selectedColor: productTypes.color,
-    });
+    dispatch(
+      addToCart({
+        ...product,
+        quantity: 1,
+        selectedSize: productTypes.size,
+        selectedColor: productTypes.color,
+      })
+    );
     toast.success("Product added to cart")
   };
 
@@ -45,8 +48,11 @@ console.log("product",product);
       <Link href={`/products/${product.id}`}>
         <div className="relative aspect-[2/3]">
           <Image
-            // src={product?.images[productTypes.color] ||""}
-            src={product?.images[0]||""}
+            src={
+              product.images?.[productTypes.color] ??
+              Object.values(product.images ?? {})[0] ??
+              "/placeholder.png"
+            }
             width={300}
             height={850}
             alt={product.name}

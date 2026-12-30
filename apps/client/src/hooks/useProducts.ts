@@ -1,49 +1,14 @@
 "use client";
 
 import { useCallback } from "react";
+import { productService } from "@/services";
 
 export function useProducts() {
   const getProducts = useCallback(
-    async (
-      page = 1,
-      limit = 12,
-      category?: string,
-      search?: string
-    ) => {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: String(limit),
-        category: category ?? "",
-        search: search ?? "",
-      });
-
-      const res = await fetch(`/api/products?${params}`);
-
-      if (!res.ok) throw new Error("Failed to fetch products");
-
-      return res.json();
-    },
+    (page = 1, limit = 12, category?: string, search?: string) =>
+      productService.getProducts(page, limit, category, search),
     []
   );
 
   return { getProducts };
 }
-// export function getSingleProduct() {
-//   const singleProduct = useCallback(
-//     async (
-//      id?: string
-//     ) => {
-      
-
-//       const res = await fetch(`/api/products?${id}`);
-
-//       if (!res.ok) throw new Error("Failed to fetch products");
-
-//       return res.json();
-//     },
-//     []
-//   );
-
-//   return { singleProduct };
-// } 
-     

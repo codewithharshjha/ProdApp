@@ -141,10 +141,12 @@ export async function listProducts(query: ListProductsQuery) {
 
 
 
-export async function getProductById(search: string) {
-  const productid= await searchProductIds({search:search,page:1,limit:1});
+export async function getProductById(id: string) {
+  const productid= await searchProductIds({search:id,page:1,limit:1});
   if(productid.ids.length===0) return null;
+  console.log("productid", productid);
   const product = await prisma.product.findUnique({ where: { id: productid.ids[0] } });
+  console.log("product", product);
   if (!product) return null;
   return toProductDto(product);
 }
@@ -222,4 +224,15 @@ return products.map(toProductDto);
 console.error("Error fetching products by category:", error);
   }
 }
+
+export async function getProductByProductId(id:string){
+  try{
+const product = await prisma.product.findUnique({ where: { id } });
+if (!product) return null;
+return toProductDto(product);
+  }
+  catch(error){
+console.error("Error fetching product by id:", error);
+  }
+ }
 

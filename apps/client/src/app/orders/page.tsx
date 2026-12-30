@@ -2,25 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useGetUserOrders } from "@/hooks/useOrder";
+import type { Order } from "@/types";
 
-interface OrderItem {
-  productId: string;
-  productName: string;
-  productShortDescription: string;
-  productDescription: string;
-  quantity: number;
-  price: number;
-  images: string[];
-}
-
-interface Order {
-  userId: string;
-  status: string;
-  totalAmount: number;
-  createdAt: string;
-  updatedAt: string;
-  items: OrderItem[];
-}
 
 export default function OrdersPage() {
   const { getUserOrders, loading } = useGetUserOrders();
@@ -36,7 +19,7 @@ export default function OrdersPage() {
         setOrders(data);
 
         if (data.length > 0) {
-          setSelectedOrder(data[0]);
+          setSelectedOrder(data[0] ?? null);
         }
       } catch (err) {
         console.error(err);

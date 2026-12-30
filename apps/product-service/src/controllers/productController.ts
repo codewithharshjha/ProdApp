@@ -7,6 +7,7 @@ import {
   deleteProduct,
   deleteProducts,
   getProductByCategory,
+  getProductByProductId,
 } from "../services/productService";
 import {
   createProductSchema,
@@ -30,8 +31,9 @@ export async function listProducts(req: Request, res: Response) {
 
 export async function getProduct(req: Request, res: Response) {
   try{
-  const { search } = req.params;
-  const product = await getProductById(search as string);
+  const { id  } = req.params;
+  console.log("Received request to get product with search:", id);
+  const product = await getProductById(id as string);
   if (!product) {
     return res.status(404).json({ error: "Product not found" });
   }
@@ -108,6 +110,25 @@ export async function getProductByCategoryController(req: Request, res: Response
   }
  catch (error) {
     console.error("Error fetching products by category:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
+export async function getProductByProductIdController(req: Request, res: Response) {
+  try{
+ const { id } = req.params; 
+const product = await getProductByProductId(id as string);
+console.log("Fetched product by productId:", product);
+  if (!product) {
+    return res.status(404).json({ error: "Product not found" });  
+
+  }
+   return res.status(200).json(product);
+}
+
+
+  catch (error) {
+    console.error("Error fetching product by id:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 }

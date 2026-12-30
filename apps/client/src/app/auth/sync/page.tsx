@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { userService } from "@/services";
 
 export default function SyncPage() {
   const router = useRouter();
@@ -9,9 +10,11 @@ export default function SyncPage() {
 
   useEffect(() => {
     const sync = async () => {
-      await fetch("/api/users/sync", {
-        method: "POST",
-      });
+      try {
+        await userService.syncUser();
+      } catch (error) {
+        console.error("User sync failed:", error);
+      }
 
       router.replace("/");
     };

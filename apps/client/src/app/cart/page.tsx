@@ -2,7 +2,9 @@
 
 import PaymentForm from "@/components/PaymentForm";
 import ShippingForm from "@/components/ShippingForm";
-import useCartStore from "@/stores/cartStore";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { selectCartItems } from "@/store/selectors";
+import { removeFromCart } from "@/store/cartSlice";
 import { CartItemsType, ShippingFormInputs } from "@/types";
 import { ArrowRight, Trash2 } from "lucide-react";
 import Image from "next/image";
@@ -88,7 +90,8 @@ const CartContent = () => {
 
   const activeStep = parseInt(searchParams.get("step") || "1");
 
-  const { cart, removeFromCart } = useCartStore();
+  const cart = useAppSelector(selectCartItems);
+  const dispatch = useAppDispatch();
   return (
     <div className="flex flex-col gap-8 items-center justify-center mt-12">
       {/* TITLE */}
@@ -160,7 +163,7 @@ const CartContent = () => {
                 </div>
                 {/* DELETE BUTTON */}
                 <button
-                  onClick={() => removeFromCart(item)}
+                  onClick={() => dispatch(removeFromCart(item))}
                   className="w-8 h-8 rounded-full bg-red-100 hover:bg-red-200 transition-all duration-300 text-red-400 flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />

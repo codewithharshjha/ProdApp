@@ -83,6 +83,7 @@ export async function removeProductFromIndex(id: string) {
 
 // Returns the matching product IDs in relevance order, plus the total match count
 export async function searchProductIds({ search, category, page, limit }: SearchParams) {
+  console.log("searchProductIds called with params:", { search, category, page, limit });
   const term = search?.trim();
 
   const res = await es.search({

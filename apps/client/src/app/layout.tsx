@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import StoreProvider from "@/store/StoreProvider";
 import { ToastContainer } from "react-toastify";
 import {
   ClerkProvider,
@@ -35,12 +36,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <StoreProvider>
         <div className="mx-auto p-4 sm:px-0 sm:max-w-xl md:max-w-2xl lg:max-w-3xl xl:max-w-6xl">
           <Navbar />
           {children}
           <Footer />
         </div>
         <ToastContainer position="bottom-right" />
+        </StoreProvider>
       </body>
     </html>
     </ClerkProvider>
