@@ -1,6 +1,7 @@
 "use client";
 
-import useCartStore from "@/stores/cartStore";
+import { useAppDispatch } from "@/store/hooks";
+import { addToCart } from "@/store/cartSlice";
 import { ProductType } from "@/types";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -21,7 +22,7 @@ const ProductInteraction = ({
   const searchParams = useSearchParams();
   const [quantity, setQuantity] = useState(1);
 
-  const { addToCart } = useCartStore();
+  const dispatch = useAppDispatch();
 
   const handleTypeChange = (type: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -40,12 +41,14 @@ const ProductInteraction = ({
   };
 
   const handleAddToCart = () => {
-    addToCart({
-      ...product,
-      quantity,
-      selectedColor,
-      selectedSize,
-    });
+    dispatch(
+      addToCart({
+        ...product,
+        quantity,
+        selectedColor,
+        selectedSize,
+      })
+    );
     toast.success("Product added to cart")
   };
   return (

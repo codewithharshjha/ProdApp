@@ -52,17 +52,6 @@ export const paymentFormSchema = z.object({
 
 export type PaymentFormInputs = z.infer<typeof paymentFormSchema>;
 
-export type CartStoreStateType = {
-  cart: CartItemsType;
-  hasHydrated: boolean;
-};
-
-export type CartStoreActionsType = {
-  addToCart: (product: CartItemType) => void;
-  removeFromCart: (product: CartItemType) => void;
-  clearCart: () => void;
-};
-
 export type PaginatedProductsResponse = {
   data: ProductsType;
   pagination: {
@@ -78,3 +67,21 @@ export type CreateOrderRequest = {
   payment: PaymentFormInputs;
   totalAmount: number;
 };
+export interface OrderItem {
+  productId: string;
+  productName: string;
+  productShortDescription: string;
+  productDescription: string;
+  quantity: number;
+  price: number;
+  images: string[];
+}
+
+export interface Order {
+  userId: string;
+  status: string;
+  totalAmount: number;
+  createdAt: string;
+  updatedAt: string;
+  items: OrderItem[];
+}

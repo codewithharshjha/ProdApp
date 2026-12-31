@@ -1,6 +1,5 @@
 import express from "express";
 import {shouldBeUser} from "./middleware/authMiddleware.js"
-import {connectRabbitMQ} from "@repo/emailService";
 import ordersRouter from "./routes/orders.js";
 import { CreatingOrderAfterpaymentSuccessConsumer, startEmailConsumer } from "@repo/emailService";
 import { createOrder } from "./services/orderService.js";
@@ -18,18 +17,15 @@ app.use(express.json());
 app.use("/orders", shouldBeUser,ordersRouter);
 
 
- // connect rabbitmq first
-
-
 async function startServer() {
   await connectRedis(); // connect redis first
- await connectRabbitMQ();
-  await startEmailConsumer()
-    await CreatingOrderAfterpaymentSuccessConsumer((userId, input) =>
-      createOrder(userId, input as CreateOrderInput)
-    );
-    console.log("order consumers started successfully");
-// connect rabbitmq first
+
+  // SQS consumers: payment-success → create order; order-created → confirmation email
+  CreatingOrderAfterpaymentSuccessConsumer((userId, input) =>
+    createOrder(userId, input as CreateOrderInput)
+  );
+  startEmailConsumer();
+  console.log("order consumers started successfully");
 
   app.listen(8001, () => {
     console.log("Order service is running on port 8001");

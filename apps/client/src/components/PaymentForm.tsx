@@ -6,7 +6,8 @@ import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useCheckout } from "@/hooks/useCheckout";
-import useCartStore from "@/stores/cartStore";
+import { useAppSelector } from "@/store/hooks";
+import { selectCartItems } from "@/store/selectors";
 
 const PaymentForm = () => {
   const {
@@ -18,7 +19,7 @@ const PaymentForm = () => {
   });
 
   const { checkout, loading } = useCheckout();
-  const { cart } = useCartStore();
+  const cart = useAppSelector(selectCartItems);
 
   const handlePaymentForm: SubmitHandler<PaymentFormInputs> = async () => {
     try {

@@ -10,6 +10,7 @@ console.log("payment router loaded");
 // router.get("/me", orderController.getMyOrders);
 
 router.post("/create",createPayment);
+// Stripe webhook lives in index.ts (registered before express.json()).
 // router.post(
 //   "/webhook",
 //   express.raw({ type: "application/json" }),

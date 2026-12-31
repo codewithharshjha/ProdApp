@@ -8,7 +8,7 @@ const router = Router();
 // Public read
 router.get("/", productController.listProducts);
 router.get("/category/:category", productController.getProductByCategoryController);
-// router.get("/:id", shouldBeUser, productController.getProduct);
+router.get("/:id", productController.getProductByProductIdController);
 router.get("/:search", productController.getProduct);
 
 // Protected write

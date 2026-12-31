@@ -1,22 +1,30 @@
-// packages/email/src/sendEmail.ts
-
+// Sends the order confirmation email with Resend. Throws on failure so the SQS message is retried.
 import { Resend } from "resend";
 
-const resend = new Resend("re_cpre7U8f_3HSj9N2Ui98tC1bQjKdJVDoo");
+let resend: Resend | undefined;
 
-export async function sendOrderEmail(order:any,useremail:any) {
-  console.log("Sending order email for order:", order , "to user email:", useremail); ;
-  await resend.emails.send({
-    from: "onboarding@resend.dev",
-    to: useremail ,
+function client() {
+  if (!resend) {
+    const key = process.env.RESEND_API_KEY;
+    if (!key) throw new Error("RESEND_API_KEY is not set");
+    resend = new Resend(key);
+  }
+  return resend;
+}
+
+export async function sendOrderEmail(order: any, useremail: string) {
+  console.log("Sending order email for order:", order?.id ?? order?.orderId, "to:", useremail);
+
+  const { error } = await client().emails.send({
+    from: process.env.ORDER_EMAIL_FROM ?? "onboarding@resend.dev",
+    to: useremail,
     subject: "Order Confirmation",
     html: `
       <h1>Thanks for your order!</h1>
-      <p>Order ID: ${order?.orderId}</p>
+      <p>Order ID: ${order?.orderId ?? order?.id}</p>
     `,
-  }).then((response) => {
-    console.log("Email sent successfully:", response);
-  }).catch((error) => {
-    console.error("Error sending email:", error);
   });
+
+  if (error) throw new Error(`Resend rejected the email: ${error.message}`);
+  console.log("Order email sent to:", useremail);
 }

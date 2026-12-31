@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 
 const PRODUCT_SERVICE_URL =
-  process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL ?? "http://localhost:8003";
 
 
   

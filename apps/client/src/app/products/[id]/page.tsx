@@ -2,9 +2,9 @@
 import ProductInteraction from "@/components/ProductInteraction";
 import { headers } from "next/headers";
 import { ProductType } from "@/types";
+import { productService } from "@/services";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 
 
 
@@ -17,33 +17,16 @@ const ProductPage = async ({
 }) => {
   // lib/products.ts
 const headerStore = await headers();
-const getSingleProduct = async (id: string) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/${id}`,
-      {
-    headers: {
-      cookie: headerStore.get("cookie") ?? "",
-    },
-    cache: "no-store",
-  }
-    
-  );
-
-  if (!res.ok) {
-    throw new Error("Failed to fetch product");
-  }
-const data = await res.json();
-console.log("data from getSingleProduct", data);
-  return data;
-}
+console.log("headerStore", headerStore.get("x-forwarded-proto"), headerStore.get("host"), headerStore.get("cookie"));
   const { id } = await params;
   const { size, color } = await searchParams;
 
-const data = await getSingleProduct(id);
-  
- const product: ProductType = data;
- console.log("res from singleProduct hook", product);
-console.log("product from page", product);
+const product: ProductType = await productService.getProductById(id, {
+    baseUrl: `${headerStore.get("x-forwarded-proto") ?? "http"}://${headerStore.get("host")}`,
+    headers: { cookie: headerStore.get("cookie") ?? "" },
+    cache: "no-store",
+  });
+ console.log("product from product page", product);
   if (!product) {
     notFound();
   }

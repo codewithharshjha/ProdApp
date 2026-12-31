@@ -57,6 +57,11 @@ export async function stripeWebhook(
         paymentId
       );
 
+      if (!paymentId) {
+        console.log("checkout.session.completed without paymentId, ignoring");
+        return res.json({ received: true });
+      }
+
       // find payment
       const payment =
         await paymentPrisma.payment.findUnique({

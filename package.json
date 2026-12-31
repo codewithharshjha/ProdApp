@@ -11,7 +11,10 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
+    "@aws-sdk/client-api-gateway": "^3.1199.0",
+    "@types/adm-zip": "^0.5.8",
     "@types/node": "^25.9.13",
+    "adm-zip": "^0.7.2",
     "prettier": "^3.6.2",
     "prisma": "^6.7.0",
     "turbo": "^2.9.7",
