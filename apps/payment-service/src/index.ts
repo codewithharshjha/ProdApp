@@ -5,8 +5,6 @@ import PaymentRouter from "./routes/paymentRoute.js";
 import { shouldBeUser } from "./middleware/authMiddleware.js";
 import { stripeWebhook } from "./controller/paymentController.js";
 
-import { connectRabbitMQ } from "@repo/emailService";
-
 dotenv.config();
 
 const app = express();
@@ -35,8 +33,6 @@ app.use(
 );
 
 async function startServer() {
-  await connectRabbitMQ();
-
   app.listen(8002, () => {
     console.log(
       "Payment service is running on port 8002"

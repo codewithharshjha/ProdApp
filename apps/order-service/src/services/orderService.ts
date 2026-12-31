@@ -60,7 +60,7 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-
+console.log("totalAmount from createOrder",totalAmount);
 console.log("items from createOrder",input.items);
   const order = await orderPrisma.order.create({
    
@@ -88,8 +88,7 @@ console.log("items from createOrder",input.items);
     include: { items: true },
   });
  
-  // return toOrderDto(order as any);
-  return order
+  return toOrderDto(order as any);
 }
 
 export async function getOrdersByUser(userId: string) {

@@ -1,76 +1,38 @@
-// packages/email/src/emailConsumer.ts
-
-import { getChannel } from "./rabbitmq.js";
+// Consumers for the buy flow. Both acknowledge a message only after their work succeeds.
+import { consumeQueue, QUEUES } from "./sqs.js";
 import { sendOrderEmail } from "./sendEmail.js";
 
-type CreateOrder = (
-  userId: string,
-  input: { items: unknown[] }
-) => Promise<unknown>;
+type PaymentSuccessEvent = { paymentId?: string; userId: string; items: unknown[] };
+type OrderCreatedEvent = { order: any; email: string };
 
-function isValidPaymentSuccessPayload(data: unknown): data is { userId: string; items: unknown[] } {
+function isValidPaymentSuccess(data: unknown): data is PaymentSuccessEvent {
   return Boolean(
     data &&
       typeof data === "object" &&
-      "userId" in data &&
       typeof (data as { userId?: unknown }).userId === "string" &&
-      "items" in data &&
       Array.isArray((data as { items?: unknown }).items)
   );
 }
 
-export async function startEmailConsumer() {
-  const channel = getChannel();
-  console.log("[Consumer] Starting email consumer for order-email queue");
-  channel.consume("order-email", async (msg) => {
-    if (!msg) return;
-
-    try {
-      const data = JSON.parse(msg.content.toString());
-      console.log("[Consumer] Received message from order-email queue:", data);
-      await sendOrderEmail(data.order, data.email);
-
-      channel.ack(msg);
-    } catch (error) {
-      console.error("[Consumer] Failed to process order-email message:", error);
-      channel.nack(msg, false, false);
+/** Order service: creates the order for each completed payment. */
+export function CreatingOrderAfterpaymentSuccessConsumer(
+  createOrder: (userId: string, input: { items: unknown[] }) => Promise<unknown>
+) {
+  return consumeQueue<PaymentSuccessEvent>(QUEUES.paymentSuccess, async (data) => {
+    if (!isValidPaymentSuccess(data)) {
+      // Retrying a malformed event cannot succeed, so drop it with a warning.
+      console.warn("[Consumer] Skipping malformed payment-success message:", data);
+      return;
     }
+    await createOrder(data.userId, { items: data.items });
+    console.log("[Consumer] Order created for user:", data.userId);
   });
 }
 
-export async function CreatingOrderAfterpaymentSuccessConsumer(createOrder: CreateOrder) {
-  const channel = getChannel();
-
-  await channel.assertQueue("payment.success", {
-    durable: true,
-  });
-
-  console.log("[Consumer] Starting consumer for payment.success queue");
-
-  channel.consume("payment.success", async (msg) => {
-    if (!msg) return;
-
-    console.log("[Consumer] callback entered for payment.success message", msg.content.toString());
-
-    try {
-      const data = JSON.parse(msg.content.toString());
-
-      console.log("[Consumer] Received payment success:", data);
-
-      if (!isValidPaymentSuccessPayload(data)) {
-        console.warn("[Consumer] Skipping malformed payment.success message:", data);
-        channel.ack(msg);
-        return;
-      }
-console.log("[Consumer] Valid payment success payload:", data);
-      await createOrder(data.userId, {
-        items: data.items as any[],
-      });
-console.log("[Consumer] Order created successfully for user:", data.userId);
-      channel.ack(msg);
-    } catch (error) {
-      console.error("[Consumer] Failed to process payment.success message:", error);
-      channel.nack(msg, false, false);
-    }
+/** Email: sends the order confirmation for each created order. */
+export function startEmailConsumer() {
+  console.log("[Consumer] Starting order-created consumer...");
+  return consumeQueue<OrderCreatedEvent>(QUEUES.orderCreated, async ({ order, email }) => {
+    await sendOrderEmail(order, email);
   });
 }
